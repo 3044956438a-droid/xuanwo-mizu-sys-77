@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔄 螺旋学习 - 第1圈</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            min-height: 500px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+        
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .progress-bar {
+            background: #eee;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            color: #888;
+            font-size: 14px;
+        }
+        
+        .content {
+            margin: 30px 0;
+        }
+        
+        .sentence {
+            font-size: 32px;
+            text-align: center;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+            position: relative;
+        }
+        
+        .sentence.highlight {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+        }
+        
+        .sentence .change {
+            color: #2196f3;
+            background: #e3f2fd;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        .meaning {
+            text-align: center;
+            color: #666;
+            font-size: 18px;
+            margin-top: 10px;
+        }
+        
+        .breakdown {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .breakdown-item {
+            margin: 10px 0;
+            font-size: 18px;
+        }
+        
+        .hint {
+            background: #e8f5e9;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid #4caf50;
+        }
+        
+        .hint-icon {
+            font-size: 20px;
+            margin-right: 10px;
+        }
+        
+        .choices {
+            display: grid;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .choice {
+            background: white;
+            border: 2px solid #667eea;
+            color: #333;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s;
+        }
+        
+        .choice:hover {
+            background: #f0f0ff;
+            transform: translateY(-2px);
+        }
+        
+        .choice.correct {
+            background: #4caf50;
+            border-color: #4caf50;
+            color: white;
+        }
+        
+        .choice.wrong {
+            background: #ff5252;
+            border-color: #ff5252;
+            color: white;
+        }
+        
+        .choice:disabled {
+            cursor: not-allowed;
+        }
+        
+        .choice-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        .scene-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .scene-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .scene-image {
+            text-align: center;
+            font-size: 80px;
+            margin: 20px 0;
+        }
+        
+        .dialogue {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 20px;
+        }
+        
+        .dialogue.user {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .speaker-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px auto;
+            display: block;
+            transition: all 0.3s;
+        }
+        
+        .speaker-btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+        
+        .speaker-btn-inline {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+        
+        .next-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            display: block;
+            margin: 20px auto 0;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .next-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .summary-card {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .summary-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .start-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.98);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .start-circle {
+            width: 100px;
+            height: 100px;
+            background: #667eea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            margin: 20px 0;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="start-overlay" id="startOverlay">
+        <h1 style="color: #667eea; margin-bottom: 20px;">🔄 日语螺旋学习</h1>
+        <p style="color: #666; font-size: 18px; margin-bottom: 30px;">学一点，用一点，永远不断</p>
+        <div class="start-circle" onclick="startLearning()">▶</div>
+        <p style="color: #888; margin-top: 20px;">点击开始第1圈</p>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🔄 螺旋学习 - 第1圈</h1>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">步骤 1 / 20</div>
+        </div>
+
+        <div class="content" id="content"></div>
+
+        <button class="next-btn" id="nextBtn">下一步 →</button>
+    </div>
+
+    <script>
+        const steps = [
+            {
+                type: "intro",
+                title: "Step 1：最简单的句子",
+                audio: "みずです",
+                content: `
+                    <div class="sentence">みず です<button class="speaker-btn-inline" onclick="speak('みずです')">🔊</button></div>
+                    <div class="breakdown">
+                        <div class="breakdown-item">みず = 水</div>
+                        <div class="breakdown-item">です = 说完了</div>
+                    </div>
+                    <div class="hint">
+                        <span class="hint-icon">💡</span>
+                        就是：水（完）
+                    </div>
+                    <button class="speaker-btn" onclick="speak('みずです')">🔊 再听一遍</button>
+                `
+            },
+            {
+                type: "intro",
+                title: "Step 2：再加一个词",
+                audio: "みずです、ほんです",
+                content: `
+                    <div class="hint">
+                        <span class="hint-icon">💡</span>
+                        现在换一个词试试<br>
+                        把「みず」换成「ほん」
+                    </div>
+                    <div class="sentence">みず です<button class="speaker-btn-inline" onclick="speak('みずです')">🔊</button></div>
+                    <div class="meaning">水</div>
+                    <div class="sentence highlight">ほん です<button class="speaker-btn-inline" onclick="speak('ほんです')">🔊</button></div>
+                    <div class="meaning">书</div>
+                    <div class="hint" style="background: #fff3cd; border-color: #ffc107;">
+                        <span class="hint-icon">✨</span>
+                        你发现了吗？只换了中间的词，「です」没变
+                    </div>
+                `
+            },
+            {
+                type: "intro",
+                title: "再加一个词：ペン",
+                audio: "ペンです",
+                content: `
+                    <div class="sentence">ペン です<button class="speaker-btn-inline" onclick="speak('ペンです')">🔊</button></div>
+                    <div class="meaning">笔</div>
+                    <div class="hint">
+                        <span class="hint-icon">💡</span>
+                        现在你会三个了！
+                    </div>
+                    <div class="sentence">みず です<button class="speaker-btn-inline" onclick="speak('みずです')">🔊</button></div>
+                    <div class="sentence">ほん です<button class="speaker-btn-inline" onclick="speak('ほんです')">🔊</button></div>
+                    <div class="sentence">ペン です<button class="speaker-btn-inline" onclick="speak('ペンです')">🔊</button></div>
+                `
+            },
+            {
+                type: "intro",
+                title: "Step 3.1：先加开头",
+                audio: "これみずです",
+                content: `
+                    <div class="hint">
+                        <span class="hint-icon">💡</span>
+                        加了「これ」= 这个
+                    </div>
+                    <div class="sentence">みず です</div>
+                    <div style="text-align: center; font-size: 24px; margin: 20px 0;">↓</div>
+                    <div class="sentence highlight">これ みず です<button class="speaker-btn-inline" onclick="speak('これみずです')">🔊</button></div>
+                    <div class="meaning">这个 水（完）</div>
+                `
+            },
+            {
+                type: "intro",
+                title: "Step 3.2：再加停顿",
+                audio: "これはみずです",
+                content: `
+                    <div class="hint">
+                        <span class="hint-icon">💡</span>
+                        加了「は」= 停一下<br>
+                        让句子更清楚
+                    </div>
+                    <div class="sentence">これ みず です</div>
+                    <div style="text-align: center; font-size: 24px; margin: 20px 0;">↓</div>
+                    <div class="sentence highlight">これ は みず です<button class="speaker-btn-inline" onclick="speak('これはみずです')">🔊</button></div>
+                    <div class="meaning">这个（停）水（完）→ 这是水</div>
+                `
+            },
+            {
+                type: "intro",
+                title: "Step 3.3：完整展示",
+                audio: "これはみずです",
+                content: `
+                    <div class="sentence">これ は みず です<button class="speaker-btn-inline" onclick="speak('これはみずです')">🔊</button></div>
+                    <div class="breakdown">
+                        <div class="breakdown-item">これ = 这个</div>
+                        <div class="breakdown-item">は = 停一下</div>
+                        <div class="breakdown-item">みず = 水</div>
+                        <div class="breakdown-item">です = 说完了</div>
+                    </div>
+                    <div class="meaning" style="font-size: 24px; font-weight: bold; color: #667eea;">
+                        完整意思：这是水
+                    </div>
+                    <button class="speaker-btn" onclick="speak('これはみずです')">🔊 再听一遍</button>
+                `
+            },
+            {
+                type: "intro",
+                title: "Step 4：并排对比",
+                audio: "これはみずです、これはほんです、これはペンです",
+                content: `
+                    <div class="sentence">これ は みず です<button class="speaker-btn-inline" onclick="speak('これはみずです')">🔊</button></div>
+                    <div class="meaning">这是水</div>
+                    <div class="sentence">これ は <span class="change">ほん</span> です<button class="speaker-btn-inline" onclick="speak('これはほんです')">🔊</button></div>
+                    <div class="meaning">这是书</div>
+                    <div class="sentence">これ は <span class="change">ペン</span> です<button class="speaker-btn-inline" onclick="speak('これはペンです')">🔊</button></div>
+                    <div class="meaning">这是笔</div>
+                    <div class="hint">
+                        <span class="hint-icon">💡</span>
+                        规律：これ は ○○ です<br>
+                        只换中间的词
+                    </div>
+                    <button class="speaker-btn" onclick="speak('これはみずです、これはほんです、これはペンです')">🔊 听全部</button>
+                `
+            },
+            {
+                type: "practice",
+                title: "练习 1：选词填空",
+                scene: "📖 你手里拿着一本书",
+                image: "📖",
+                question: "これ は __ です",
+                hint: "💡 你手里拿的是什么？",
+                choices: [
+                    { text: "みず です", icon: "💧", label: "水", correct: false, audio: "みずです" },
+                    { text: "ほん です", icon: "📖", label: "书", correct: true, audio: "ほんです" },
+                    { text: "ペン です", icon: "✏️", label: "笔", correct: false, audio: "ペンです" }
+                ]
+            },
+            {
+                type: "practice",
+                title: "练习 2：场景选择",
+                scene: "桌上放着一支笔",
+                image: "✏️",
+                question: "哪句话对？",
+                choices: [
+                    { text: "これ は ペン です", label: "（这是笔）", correct: true, audio: "これはペンです" },
+                    { text: "これ は ほん です", label: "（这是书）", correct: false, audio: "これはほんです" },
+                    { text: "これ は みず です", label: "（这是水）", correct: false, audio: "これはみずです" }
+                ]
+            },
+            {
+                type: "practice",
+                title: "练习 3：再来一个",
+                scene: "桌上有一瓶水",
+                image: "💧",
+                question: "你会说：",
+                choices: [
+                    { text: "これ は みず です", label: "（这是水）", correct: true, audio: "これはみずです" },
+                    { text: "これ は ペン です", label: "（这是笔）", correct: false, audio: "これはペンです" },
+                    { text: "これ は ほん です", label: "（这是书）", correct: false, audio: "これはほんです" }
+                ]
+            },
+            {
+                type: "scene-intro",
+                title: "准备进入场景！",
+                content: `
+                    <div class="scene-box">
+                        <div class="scene-title">场景：咖啡店</div>
+                        <div class="scene-title">任务：告诉朋友桌上是什么</div>
+                        <div class="scene-image">☕</div>
+                        <div class="hint">
+                            <span class="hint-icon">⚠️</span>
+                            注意看桌上是什么！
+                        </div>
+                    </div>
+                `
+            },
+            {
+                type: "practice",
+                title: "环节 1：你看到桌上有什么？",
+                image: "☕",
+                question: "桌上有什么？",
+                choices: [
+                    { text: "一杯咖啡", icon: "☕", correct: true },
+                    { text: "一瓶水", icon: "💧", correct: false },
+                    { text: "一本书", icon: "📖", correct: false }
+                ]
+            },
+            {
+                type: "practice",
+                title: "环节 2：现在开始对话",
+                scene: "友：これ は 何？（这是什么？）",
+                image: "☕",
+                hint: "☕ 桌上有什么？→ コーヒー（咖啡）",
+                question: "你的回答：",
+                audio: "これはなん",
+                choices: [
+                    { text: "みず です", icon: "💧", label: "水", correct: false, audio: "みずです" },
+                    { text: "コーヒー です", icon: "☕", label: "咖啡", correct: true, audio: "コーヒーです" },
+                    { text: "ほん です", icon: "📖", label: "书", correct: false, audio: "ほんです" }
+                ]
+            },
+            {
+                type: "intro",
+                title: "场景完成！",
+                audio: "これはなん、コーヒーです、そうですね",
+                content: `
+                    <div class="dialogue">友：これ は 何？<button class="speaker-btn-inline" onclick="speak('これはなん')">🔊</button></div>
+                    <div class="dialogue user">你：コーヒー です<button class="speaker-btn-inline" onclick="speak('コーヒーです')">🔊</button></div>
+                    <div class="dialogue">友：そうですね<button class="speaker-btn-inline" onclick="speak('そうですね')">🔊</button></div>
+                    <div class="hint">
+                        <span class="hint-icon">✅</span>
+                        太棒了！你成功完成对话！
+                    </div>
+                    <div class="breakdown">
+                        <div style="font-weight: bold; margin-bottom: 10px;">你刚才说的：</div>
+                        <div class="sentence">コーヒー です</div>
+                        <div style="margin: 20px 0;">对比你学过的：</div>
+                        <div>みず です（水）</div>
+                        <div>ほん です（书）</div>
+                        <div style="color: #667eea; font-weight: bold;">コーヒー です（咖啡）</div>
+                    </div>
+                    <div class="hint" style="background: #fff3cd; border-color: #ffc107;">
+                        <span class="hint-icon">💡</span>
+                        规律：○○ です → 换词就能用！
+                    </div>
+                    <button class="speaker-btn" onclick="speak('これはなん、コーヒーです、そうですね')">🔊 听完整对话</button>
+                `
+            },
+            {
+                type: "intro",
+                title: "加入更多词汇",
+                audio: "くるまです、でんわです、かばんです",
+                content: `
+                    <div class="hint">
+                        <span class="hint-icon">💡</span>
+                        现在学三个新词
+                    </div>
+                    <div class="sentence">くるま です<button class="speaker-btn-inline" onclick="speak('くるまです')">🔊</button></div>
+                    <div class="meaning">🚗 车</div>
+                    <div class="sentence">でんわ です<button class="speaker-btn-inline" onclick="speak('でんわです')">🔊</button></div>
+                    <div class="meaning">📱 电话</div>
+                    <div class="sentence">かばん です<button class="speaker-btn-inline" onclick="speak('かばんです')">🔊</button></div>
+                    <div class="meaning">👜 包</div>
+                    <button class="speaker-btn" onclick="speak('くるまです、でんわです、かばんです')">🔊 听全部</button>
+                `
+            },
+            {
+                type: "practice",
+                title: "Part 4：自由造句",
+                scene: "你手里有三样东西，选一个告诉别人「这是XX」",
+                question: "选一个词造句：",
+                choices: [
+                    { text: "くるま", icon: "🚗", label: "车", correct: true, sentence: "これ は くるま です", audio: "これはくるまです" },
+                    { text: "でんわ", icon: "📱", label: "电话", correct: true, sentence: "これ は でんわ です", audio: "これはでんわです" },
+                    { text: "かばん", icon: "👜", label: "包", correct: true, sentence: "これ は かばん です", audio: "これはかばんです" }
+                ]
+            },
+            {
+                type: "intro",
+                title: "全部词汇回顾",
+                audio: "みずです、ほんです、ペンです、コーヒーです、くるまです、でんわです、かばんです",
+                content: `
+                    <div class="hint">
+                        <span class="hint-icon">📝</span>
+                        你现在会说7个词了！
+                    </div>
+                    <div style="font-size: 20px; line-height: 2; text-align: center;">
+                        <div>💧 みず（水）<button class="speaker-btn-inline" onclick="speak('みずです')">🔊</button></div>
+                        <div>📖 ほん（书）<button class="speaker-btn-inline" onclick="speak('ほんです')">🔊</button></div>
+                        <div>✏️ ペン（笔）<button class="speaker-btn-inline" onclick="speak('ペンです')">🔊</button></div>
+                        <div>☕ コーヒー（咖啡）<button class="speaker-btn-inline" onclick="speak('コーヒーです')">🔊</button></div>
+                        <div>🚗 くるま（车）<button class="speaker-btn-inline" onclick="speak('くるまです')">🔊</button></div>
+                        <div>📱 でんわ（电话）<button class="speaker-btn-inline" onclick="speak('でんわです')">🔊</button></div>
+                        <div>👜 かばん（包）<button class="speaker-btn-inline" onclick="speak('かばんです')">🔊</button></div>
+                    </div>
+                    <button class="speaker-btn" onclick="speak('みずです、ほんです、ペンです、コーヒーです、くるまです、でんわです、かばんです')">🔊 听全部</button>
+                `
+            },
+            {
+                type: "practice",
+                title: "综合练习 1",
+                scene: "指着一部手机",
+                image: "📱",
+                question: "你会说：",
+                choices: [
+                    { text: "これ は でんわ です", label: "（这是电话）", correct: true, audio: "これはでんわです" },
+                    { text: "これ は かばん です", label: "（这是包）", correct: false, audio: "これはかばんです" },
+                    { text: "これ は くるま です", label: "（这是车）", correct: false, audio: "これはくるまです" }
+                ]
+            },
+            {
+                type: "practice",
+                title: "综合练习 2",
+                scene: "朋友的车停在外面",
+                image: "🚗",
+                question: "你会说：",
+                choices: [
+                    { text: "これ は くるま です", label: "（这是车）", correct: true, audio: "これはくるまです" },
+                    { text: "これ は でんわ です", label: "（这是电话）", correct: false, audio: "これはでんわです" },
+                    { text: "これ は ペン です", label: "（这是笔）", correct: false, audio: "これはペンです" }
+                ]
+            },
+            {
+                type: "summary",
+                title: "🎉 第1圈完成！",
+                content: `
+                    <div class="summary-card">
+                        <div class="summary-title">📌 你学会的句模</div>
+                        <div class="sentence" style="font-size: 24px;">これ は ○○ です</div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-title">📝 学会的新词（7个）</div>
+                        <div style="font-size: 18px; line-height: 2;">
+                            💧 みず（水）/ 📖 ほん（书）/ ✏️ ペン（笔）<br>
+                            ☕ コーヒー（咖啡）/ 🚗 くるま（车）<br>
+                            📱 でんわ（电话）/ 👜 かばん（包）
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-title">✅ 解锁的能力</div>
+                        <div style="font-size: 18px;">
+                            指着东西说「这是XX」
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <div class="summary-title">🎬 在场景里用过</div>
+                        <div style="font-size: 18px;">
+                            ✅ 咖啡店对话<br>
+                            ✅ 完成了5次练习<br>
+                            ✅ 自己造了句子
+                        </div>
+                    </div>
+                `
+            },
+            {
+                type: "intro",
+                title: "🔄 下一圈预告",
+                audio: "これはみずですか",
+                content: `
+                    <div class="hint">
+                        <span class="hint-icon">🎯</span>
+                        下一圈你会学：
+                    </div>
+                    <div class="sentence">これ は みず です</div>
+                    <div style="text-align: center; font-size: 24px; margin: 20px 0;">↓ +か</div>
+                    <div class="sentence highlight">これ は みず です か<button class="speaker-btn-inline" onclick="speak('これはみずですか')">🔊</button></div>
+                    <div class="meaning">这是水吗？</div>
+                    <div class="hint" style="background: #fff3cd; border-color: #ffc107;">
+                        <span class="hint-icon">💡</span>
+                        新能力：从「告诉」→「询问」
+                    </div>
+                    <button class="speaker-btn" onclick="speak('これはみずですか')">🔊 听一遍</button>
+                `
+            }
+        ];
+
+        let currentStep = 0;
+        let answered = false;
+
+        function startLearning() {
+            document.getElementById('startOverlay').style.display = 'none';
+            window.speechSynthesis.getVoices();
+            render();
+        }
+
+        function speak(text) {
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'ja-JP';
+                u.rate = 0.9;
+                u.pitch = 1;
+                window.speechSynthesis.speak(u);
+            } catch (e) {
+                console.log('TTS error');
+            }
+        }
+
+        function render() {
+            const step = steps[currentStep];
+            const content = document.getElementById('content');
+            const nextBtn = document.getElementById('nextBtn');
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+
+            progressFill.style.width = ((currentStep + 1) / steps.length * 100) + '%';
+            progressText.textContent = '步骤 ' + (currentStep + 1) + ' / ' + steps.length;
+
+            answered = false;
+            nextBtn.disabled = false;
+
+            if (step.type === 'intro' || step.type === 'scene-intro' || step.type === 'summary') {
+                content.innerHTML = '<h2>' + step.title + '</h2>' + step.content;
+                
+                if (step.audio) {
+                    setTimeout(function() {
+                        speak(step.audio);
+                    }, 300);
+                }
+            } else if (step.type === 'practice') {
+                let html = '<h2>' + step.title + '</h2>';
+                
+                if (step.scene) {
+                    html += '<div class="scene-box">' + step.scene + '</div>';
+                }
+                
+                if (step.image) {
+                    html += '<div class="scene-image">' + step.image + '</div>';
+                }
+                
+                if (step.hint) {
+                    html += '<div class="hint"><span class="hint-icon">💡</span>' + step.hint + '</div>';
+                }
+                
+                html += '<div class="sentence">' + step.question + '</div>';
+                html += '<div class="choices">';
+                
+                step.choices.forEach(function(choice, i) {
+                    html += '<button class="choice" onclick="checkAnswer(' + i + ')">';
+                    if (choice.icon) html += '<span class="choice-icon">' + choice.icon + '</span>';
+                    html += choice.text;
+                    if (choice.label) html += ' ' + choice.label;
+                    html += '</button>';
+                });
+                
+                html += '</div>';
+                content.innerHTML = html;
+                
+                if (step.audio) {
+                    setTimeout(function() {
+                        speak(step.audio);
+                    }, 300);
+                }
+                
+                nextBtn.disabled = true;
+            }
+        }
+
+        function checkAnswer(index) {
+            if (answered) return;
+            answered = true;
+
+            const step = steps[currentStep];
+            const choices = document.querySelectorAll('.choice');
+            const nextBtn = document.getElementById('nextBtn');
+
+            choices.forEach(function(btn) {
+                btn.disabled = true;
+                btn.style.pointerEvents = 'none';
+            });
+
+            if (step.choices[index].correct) {
+                choices[index].classList.add('correct');
+                
+                if (step.choices[index].audio) {
+                    speak(step.choices[index].audio);
+                }
+                
+                if (step.choices[index].sentence) {
+                    setTimeout(function() {
+                        const content = document.getElementById('content');
+                        content.innerHTML += '<div class="hint" style="margin-top: 20px;"><span class="hint-icon">✅</span>你的句子：<div class="sentence">' + step.choices[index].sentence + '<button class="speaker-btn-inline" onclick="speak(\'' + step.choices[index].audio + '\')">🔊</button></div></div>';
+                    }, 500);
+                }
+            } else {
+                choices[index].classList.add('wrong');
+                step.choices.forEach(function(c, i) {
+                    if (c.correct) {
+                        choices[i].classList.add('correct');
+                        if (c.audio) {
+                            setTimeout(function() {
+                                speak(c.audio);
+                            }, 500);
+                        }
+                    }
+                });
+            }
+
+            nextBtn.disabled = false;
+        }
+
+        function next() {
+            if (steps[currentStep].type === 'practice' && !answered) {
+                alert('请先选择一个选项');
+                return;
+            }
+
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                render();
+            } else {
+                if (confirm('🎉 恭喜完成第1圈！\n\n准备开始第2圈吗？')) {
+                    alert('第2圈开发中...敬请期待！');
+                }
+            }
+        }
+
+        document.getElementById('nextBtn').onclick = next;
+    </script>
+</body>
+</html>
